@@ -1,0 +1,53 @@
+#define BLYNK_TEMPLATE_ID "id"
+#define BLYNK_TEMPLATE_NAME "IOT Based Light Sensor with Alert"
+#define BLYNK_AUTH_TOKEN "token"
+
+#include <ESP8266WiFi.h>
+#include <BlynkSimpleEsp8266.h>
+
+char ssid[] = "wifi name";
+char pass[] = "password";
+
+BlynkTimer timer;
+
+// LDR connected to A0
+#define LDR_PIN A0
+
+// Threshold value
+#define LDR_LIMIT 40
+
+void sendLDR()
+{
+  int ldrValue = analogRead(LDR_PIN);
+
+  Serial.print("LDR Value: ");
+  Serial.println(ldrValue);
+
+  // Send value to Blynk
+  Blynk.virtualWrite(V0, ldrValue);
+
+  // Alert condition
+  if (ldrValue > LDR_LIMIT)
+  {
+    Blynk.virtualWrite(V1, 255);  // LED ON
+  }
+  else
+  {
+    Blynk.virtualWrite(V1, 0);    // LED OFF
+  }
+}
+
+void setup()
+{
+  Serial.begin(115200);
+
+  Blynk.begin(BLYNK_AUTH_TOKEN, ssid, pass);
+
+  timer.setInterval(10000L, sendLDR); // Update every 1 second
+}
+
+void loop()
+{
+  Blynk.run();
+  timer.run();
+}
